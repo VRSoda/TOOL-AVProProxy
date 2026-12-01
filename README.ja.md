@@ -21,7 +21,7 @@ VRChatプレイヤー → Worker → R2 MP4
 
 Node.js 22以降、WorkersとR2を利用できるCloudflareアカウント、MP4ファイルを保存したR2バケットが必要です。再生にはプレイヤー側のコーデック対応も必要です。H.264映像とAAC音声の組み合わせは広く対応しています。
 
-デプロイ前に [wrangler.toml](./wrangler.toml) のバケットとカスタムドメインの設定を自分の環境に合わせて変更してください。ローカルのR2ストレージは本番バケットとは別です。
+既定の [wrangler.toml](./wrangler.toml) はWorker名 `avpro-proxy`、バケット名 `avpro-proxy-videos`、自分のCloudflareアカウントの `workers.dev` サブドメインを使います。カスタムドメインは設定していません。必要に応じてWorker名やバケット名を変更してください。バケットは自分のアカウントに用意します。ローカルのR2ストレージは本番バケットとは別です。
 
 ## 環境変数
 
@@ -59,7 +59,7 @@ npm.cmd run dev
 `sample.mp4` を用意し、別のターミナルでプロジェクトのディレクトリから次のコマンドを実行してください。バケット名は `wrangler.toml` と一致させてください。
 
 ```powershell
-npx.cmd wrangler r2 object put sd-videos/sample.mp4 --file=./sample.mp4 --local
+npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4 --local
 curl.exe -I -A "stagefright/1.2" http://localhost:8787/tracks/sample
 ```
 
@@ -67,19 +67,38 @@ curl.exe -I -A "stagefright/1.2" http://localhost:8787/tracks/sample
 
 ## デプロイ
 
-バケットとドメインの設定を確認してからデプロイしてください。ローカルの `.dev.vars` はデプロイされません。本番でトークン検証を使う場合は、WorkerのSecretを別途設定してください。
+デプロイ前に自分のCloudflareアカウントでR2バケットを作成してください。すでに存在する場合はバケット作成コマンドを省略してください。ローカルの `.dev.vars` はデプロイされません。本番でトークン検証を使う場合は、WorkerのSecretを別途設定してください。
 
 ```powershell
 npx.cmd wrangler login
+npx.cmd wrangler r2 bucket create avpro-proxy-videos
 npx.cmd wrangler secret put ACCESS_TOKEN
 npm.cmd run deploy
 ```
 
 トークン検証が不要な場合はSecretの設定コマンドを省略してください。デプロイ後は `.mp4` 拡張子を付けずに `/tracks/<key>` へアクセスします。ログは `npm.cmd run tail` で確認できます。
 
+Wranglerには `https://avpro-proxy.<your-subdomain>.workers.dev` のようなデプロイ先URLが表示されます。動画は本番バケットにもアップロードしてください。ローカルにアップロードしたファイルはデプロイされません。
+
+```powershell
+npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4
+```
+
+独自ドメインを使う場合は、自分のCloudflareアカウントで管理しているドメインのルートを追加してください。
+
+```toml
+[[routes]]
+pattern = "video.example.com"
+custom_domain = true
+```
+
+`video.example.com` を自分のドメインに置き換えてから再デプロイしてください。
+
 ## 動作確認用URL
 
 テストURL: [Sodanen Home](https://media.sodanen.com/tracks/Sodanen_Home)
+
+これは開発者のデモ環境です。利用者のデプロイ先ドメインには設定されていません。
 
 ブラウザーで開くとYouTubeへ転送します。VRChatでは、同じURLを動画プレイヤーに入力してください。
 

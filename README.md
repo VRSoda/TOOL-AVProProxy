@@ -21,7 +21,7 @@ Browser → Worker → Redirect URL
 
 You need Node.js 22 or later, a Cloudflare account with Workers and R2, and an R2 bucket containing your MP4 files. Playback also depends on the player's supported codecs; H.264 video with AAC audio is a common compatible choice.
 
-Before deployment, update the bucket and custom-domain route in [wrangler.toml](./wrangler.toml) for your own Cloudflare environment. Local R2 storage is separate from the deployed bucket.
+The default [wrangler.toml](./wrangler.toml) uses the Worker name `avpro-proxy`, the bucket `avpro-proxy-videos`, and your Cloudflare account's `workers.dev` subdomain. It does not bind a custom domain. Change the Worker name or bucket name if needed; the bucket must exist in your own account. Local R2 storage is separate from the deployed bucket.
 
 ## Environment variables
 
@@ -59,7 +59,7 @@ npm.cmd run dev
 Prepare `sample.mp4`, then run the following commands from the project directory in another terminal. The bucket name must match `wrangler.toml`.
 
 ```powershell
-npx.cmd wrangler r2 object put sd-videos/sample.mp4 --file=./sample.mp4 --local
+npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4 --local
 curl.exe -I -A "stagefright/1.2" http://localhost:8787/tracks/sample
 ```
 
@@ -67,19 +67,38 @@ Append `?t=<token>` to the URL if you set a nonempty token in `.dev.vars`. A bro
 
 ## Deploy
 
-Confirm the bucket and domain settings before deploying. Local `.dev.vars` values are not deployed. To enable the token check in production, set the Worker secret separately.
+Create the R2 bucket in your own Cloudflare account before deploying. Skip the bucket creation command if the bucket already exists. Local `.dev.vars` values are not deployed. To enable the token check in production, set the Worker secret separately.
 
 ```powershell
 npx.cmd wrangler login
+npx.cmd wrangler r2 bucket create avpro-proxy-videos
 npx.cmd wrangler secret put ACCESS_TOKEN
 npm.cmd run deploy
 ```
 
 Skip the secret command if you do not need the token check. The deployed URL uses `/tracks/<key>` without the `.mp4` extension. Use `npm.cmd run tail` to inspect Worker logs.
 
+Wrangler prints your deployment URL, for example `https://avpro-proxy.<your-subdomain>.workers.dev`. Upload your video to the remote bucket separately; local uploads are not deployed.
+
+```powershell
+npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4
+```
+
+To use your own custom domain instead, add a route for a domain managed in your Cloudflare account:
+
+```toml
+[[routes]]
+pattern = "video.example.com"
+custom_domain = true
+```
+
+Replace `video.example.com` with your own domain before redeploying.
+
 ## Live example
 
 Test URL: [Sodanen Home](https://media.sodanen.com/tracks/Sodanen_Home)
+
+This is the maintainer's demo deployment. It is not configured as your deployment domain.
 
 Opening this URL in a browser redirects to YouTube. In VRChat, enter the same URL in your video player.
 
