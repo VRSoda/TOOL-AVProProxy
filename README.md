@@ -48,7 +48,7 @@ An object's `redirect_url` custom metadata takes priority over `FALLBACK_URL`. P
 The following commands use Windows PowerShell.
 
 ```powershell
-git clone https://github.com/Sodanen-Public/TOOL-AVProProxy.git
+git clone https://github.com/VRSoda/TOOL-AVProProxy.git
 cd TOOL-AVProProxy
 npm.cmd ci
 Copy-Item .dev.vars.example .dev.vars

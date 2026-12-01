@@ -48,7 +48,7 @@ ACCESS_TOKEN=""
 以下はWindows PowerShellでのコマンドです。
 
 ```powershell
-git clone https://github.com/Sodanen-Public/TOOL-AVProProxy.git
+git clone https://github.com/VRSoda/TOOL-AVProProxy.git
 cd TOOL-AVProProxy
 npm.cmd ci
 Copy-Item .dev.vars.example .dev.vars
