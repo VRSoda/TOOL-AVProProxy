@@ -1,0 +1,19 @@
+{
+  "name": "avpro-proxy",
+  "version": "0.1.0",
+  "description": "UA-gated video proxy for VRChat AVPro (stagefright) using Cloudflare Workers + R2",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "typecheck": "tsc --noEmit",
+    "r2:upload": "wrangler r2 object put"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^3.90.0"
+  }
+}

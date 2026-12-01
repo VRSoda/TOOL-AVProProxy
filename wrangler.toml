@@ -1,0 +1,23 @@
+name = "avpro-proxy"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "sd-videos"
+
+[vars]
+# Default redirect for browser requests.
+FALLBACK_URL = "https://www.youtube.com"
+# Reserved; currently unused.
+PREROLL_SECONDS = "0"
+
+# Optional token: wrangler secret put ACCESS_TOKEN
+
+[[routes]]
+pattern = "media.sodanen.com"
+custom_domain = true
+
+[observability]
+enabled = true
