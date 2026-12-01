@@ -106,7 +106,7 @@ custom_domain = true
 
 テストURL: [Sodanen Home](https://media.sodanen.com/tracks/Sodanen_Home)
 
-これは開発者のデモ環境です。利用者のデプロイ先ドメインには設定されていません。
+VRChatで実際に使用しているURLです。動画プレイヤーに入力して試してみてください。
 
 ブラウザーで開くとYouTubeへ転送します。VRChatでは、同じURLを動画プレイヤーに入力してください。
 

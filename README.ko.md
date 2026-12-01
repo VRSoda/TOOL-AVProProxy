@@ -106,7 +106,7 @@ custom_domain = true
 
 테스트 URL: [Sodanen Home](https://media.sodanen.com/tracks/Sodanen_Home)
 
-이 주소는 개발자의 데모 서비스예요. 사용자의 배포 도메인으로 설정돼 있지는 않아요.
+실제 VRChat에서 사용 중인 URL이에요. 비디오 플레이어에 입력해서 테스트해 보세요.
 
 브라우저에서 열면 YouTube로 이동해요. VRChat에서는 같은 URL을 비디오 플레이어에 넣어 주세요.
 

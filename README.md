@@ -106,7 +106,7 @@ Replace `video.example.com` with your own domain before redeploying.
 
 Test URL: [Sodanen Home](https://media.sodanen.com/tracks/Sodanen_Home)
 
-This is the maintainer's demo deployment. It is not configured as your deployment domain.
+This URL is actively used in VRChat. Enter it in your video player to try it out.
 
 Opening this URL in a browser redirects to YouTube. In VRChat, enter the same URL in your video player.
 
