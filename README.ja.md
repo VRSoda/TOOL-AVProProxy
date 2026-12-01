@@ -21,7 +21,15 @@ VRChatプレイヤー → Worker → R2 MP4
 
 Node.js 22以降、WorkersとR2を利用できるCloudflareアカウント、MP4ファイルを保存したR2バケットが必要です。再生にはプレイヤー側のコーデック対応も必要です。H.264映像とAAC音声の組み合わせは広く対応しています。
 
-既定の [wrangler.toml](./wrangler.toml) はWorker名 `avpro-proxy`、バケット名 `avpro-proxy-videos`、自分のCloudflareアカウントの `workers.dev` サブドメインを使います。カスタムドメインは設定していません。必要に応じてWorker名やバケット名を変更してください。バケットは自分のアカウントに用意します。ローカルのR2ストレージは本番バケットとは別です。
+既定の [wrangler.toml](./wrangler.toml) はWorker名 `avpro-proxy` と自分のCloudflareアカウントの `workers.dev` サブドメインを使います。カスタムドメインは設定していません。Worker名は必要に応じて変更できます。ローカルのR2ストレージは本番バケットとは別です。
+
+`bucket_name` に自分のR2バケット名を設定してください。Workerが参照するため、`binding = "BUCKET"` は変更しないでください。設定と以下のコマンドにある `your-r2-bucket` を、同じバケット名に置き換えてください。この設定だけではバケットの作成や名前の変更は行いません。
+
+```toml
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "your-r2-bucket"
+```
 
 ## 環境変数
 
@@ -59,7 +67,7 @@ npm.cmd run dev
 `sample.mp4` を用意し、別のターミナルでプロジェクトのディレクトリから次のコマンドを実行してください。バケット名は `wrangler.toml` と一致させてください。
 
 ```powershell
-npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4 --local
+npx.cmd wrangler r2 object put your-r2-bucket/sample.mp4 --file=./sample.mp4 --local
 curl.exe -I -A "stagefright/1.2" http://localhost:8787/tracks/sample
 ```
 
@@ -71,7 +79,7 @@ curl.exe -I -A "stagefright/1.2" http://localhost:8787/tracks/sample
 
 ```powershell
 npx.cmd wrangler login
-npx.cmd wrangler r2 bucket create avpro-proxy-videos
+npx.cmd wrangler r2 bucket create your-r2-bucket
 npx.cmd wrangler secret put ACCESS_TOKEN
 npm.cmd run deploy
 ```
@@ -81,7 +89,7 @@ npm.cmd run deploy
 Wranglerには `https://avpro-proxy.<your-subdomain>.workers.dev` のようなデプロイ先URLが表示されます。動画は本番バケットにもアップロードしてください。ローカルにアップロードしたファイルはデプロイされません。
 
 ```powershell
-npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4
+npx.cmd wrangler r2 object put your-r2-bucket/sample.mp4 --file=./sample.mp4
 ```
 
 独自ドメインを使う場合は、自分のCloudflareアカウントで管理しているドメインのルートを追加してください。

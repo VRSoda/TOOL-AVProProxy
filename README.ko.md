@@ -21,7 +21,15 @@ VRChat 플레이어 → Worker → R2 MP4
 
 Node.js 22 이상, Workers와 R2를 사용할 수 있는 Cloudflare 계정, MP4 파일을 저장한 R2 버킷이 필요해요. 영상 재생은 플레이어의 코덱 지원에도 영향을 받아요. H.264 영상과 AAC 음성 조합이 널리 지원돼요.
 
-기본 [wrangler.toml](./wrangler.toml)은 Worker 이름 `avpro-proxy`, 버킷 이름 `avpro-proxy-videos`, 본인 Cloudflare 계정의 `workers.dev` 주소를 사용해요. 커스텀 도메인은 지정하지 않았어요. 필요하면 Worker 이름이나 버킷 이름을 바꿔 주세요. 버킷은 본인 계정에 준비해야 해요. 로컬 R2 저장소는 운영 버킷과 별개예요.
+기본 [wrangler.toml](./wrangler.toml)은 Worker 이름 `avpro-proxy`와 본인 Cloudflare 계정의 `workers.dev` 주소를 사용해요. 커스텀 도메인은 지정하지 않았어요. Worker 이름은 필요하면 바꿀 수 있어요. 로컬 R2 저장소는 운영 버킷과 별개예요.
+
+`bucket_name`에 본인의 R2 버킷 이름을 넣어 주세요. 코드에서 참조하는 `binding = "BUCKET"`은 그대로 두면 돼요. 설정과 아래 명령의 `your-r2-bucket`을 모두 같은 버킷 이름으로 바꿔 주세요. 이 설정만으로 버킷이 생성되거나 이름이 바뀌지는 않아요.
+
+```toml
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "your-r2-bucket"
+```
 
 ## 환경변수
 
@@ -59,7 +67,7 @@ npm.cmd run dev
 `sample.mp4`를 준비한 뒤, 다른 터미널에서 프로젝트 폴더로 이동해 아래 명령을 실행해 주세요. 버킷 이름은 `wrangler.toml`과 같아야 해요.
 
 ```powershell
-npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4 --local
+npx.cmd wrangler r2 object put your-r2-bucket/sample.mp4 --file=./sample.mp4 --local
 curl.exe -I -A "stagefright/1.2" http://localhost:8787/tracks/sample
 ```
 
@@ -71,7 +79,7 @@ curl.exe -I -A "stagefright/1.2" http://localhost:8787/tracks/sample
 
 ```powershell
 npx.cmd wrangler login
-npx.cmd wrangler r2 bucket create avpro-proxy-videos
+npx.cmd wrangler r2 bucket create your-r2-bucket
 npx.cmd wrangler secret put ACCESS_TOKEN
 npm.cmd run deploy
 ```
@@ -81,7 +89,7 @@ npm.cmd run deploy
 Wrangler가 `https://avpro-proxy.<your-subdomain>.workers.dev` 같은 배포 주소를 출력해요. 영상은 운영 버킷에도 따로 업로드해 주세요. 로컬에 올린 파일은 배포되지 않아요.
 
 ```powershell
-npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4
+npx.cmd wrangler r2 object put your-r2-bucket/sample.mp4 --file=./sample.mp4
 ```
 
 개인 도메인을 쓰려면 본인 Cloudflare 계정에서 관리하는 도메인의 라우트를 추가해 주세요.

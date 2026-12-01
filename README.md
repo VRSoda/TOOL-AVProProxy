@@ -21,7 +21,15 @@ Browser → Worker → Redirect URL
 
 You need Node.js 22 or later, a Cloudflare account with Workers and R2, and an R2 bucket containing your MP4 files. Playback also depends on the player's supported codecs; H.264 video with AAC audio is a common compatible choice.
 
-The default [wrangler.toml](./wrangler.toml) uses the Worker name `avpro-proxy`, the bucket `avpro-proxy-videos`, and your Cloudflare account's `workers.dev` subdomain. It does not bind a custom domain. Change the Worker name or bucket name if needed; the bucket must exist in your own account. Local R2 storage is separate from the deployed bucket.
+The default [wrangler.toml](./wrangler.toml) uses the Worker name `avpro-proxy` and your Cloudflare account's `workers.dev` subdomain. It does not bind a custom domain. You can change the Worker name if needed. Local R2 storage is separate from the deployed bucket.
+
+Set `bucket_name` to your own R2 bucket name. Keep `binding = "BUCKET"` unchanged because the Worker uses that binding. Replace `your-r2-bucket` in both the configuration and the commands below with the same chosen name. Changing this setting does not create or rename a bucket.
+
+```toml
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "your-r2-bucket"
+```
 
 ## Environment variables
 
@@ -59,7 +67,7 @@ npm.cmd run dev
 Prepare `sample.mp4`, then run the following commands from the project directory in another terminal. The bucket name must match `wrangler.toml`.
 
 ```powershell
-npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4 --local
+npx.cmd wrangler r2 object put your-r2-bucket/sample.mp4 --file=./sample.mp4 --local
 curl.exe -I -A "stagefright/1.2" http://localhost:8787/tracks/sample
 ```
 
@@ -71,7 +79,7 @@ Create the R2 bucket in your own Cloudflare account before deploying. Skip the b
 
 ```powershell
 npx.cmd wrangler login
-npx.cmd wrangler r2 bucket create avpro-proxy-videos
+npx.cmd wrangler r2 bucket create your-r2-bucket
 npx.cmd wrangler secret put ACCESS_TOKEN
 npm.cmd run deploy
 ```
@@ -81,7 +89,7 @@ Skip the secret command if you do not need the token check. The deployed URL use
 Wrangler prints your deployment URL, for example `https://avpro-proxy.<your-subdomain>.workers.dev`. Upload your video to the remote bucket separately; local uploads are not deployed.
 
 ```powershell
-npx.cmd wrangler r2 object put avpro-proxy-videos/sample.mp4 --file=./sample.mp4
+npx.cmd wrangler r2 object put your-r2-bucket/sample.mp4 --file=./sample.mp4
 ```
 
 To use your own custom domain instead, add a route for a domain managed in your Cloudflare account:
